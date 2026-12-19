@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="감성로맨스 오피스">
+<title>감성로맨스 오피스</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%237C5CFA'/%3E%3Ccircle cx='90' cy='90' r='44' fill='none' stroke='%23fff' stroke-width='16'/%3E%3Ccircle cx='77' cy='85' r='7' fill='%23fff'/%3E%3Ccircle cx='103' cy='85' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #F4F1EA;
+  --surface: #FFFFFF;
+  --surface-soft: #FAF8F4;
+  --border: #E5DFD3;
+  --text: #1F1E1B;
+  --text-sub: #6B665E;
+  --accent: #7C5CFA;
+  --accent-soft: rgba(124, 92, 250, 0.12);
+  --working: #10B981;
+  --working-bg: rgba(16, 185, 129, 0.14);
+  --review: #F59E0B;
+  --review-bg: rgba(245, 158, 11, 0.15);
+  --idle: #78716C;
+  --idle-bg: rgba(120, 113, 108, 0.12);
+  --done: #3B82F6;
+  --done-bg: rgba(59, 130, 246, 0.13);
+  --shadow: 0 6px 20px rgba(31, 30, 27, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161B;
+    --surface: #1D2028;
+    --surface-soft: #242833;
+    --border: #2D323F;
+    --text: #F3F2EE;
+    --text-sub: #A1A09A;
+    --accent: #A78BFA;
+    --accent-soft: rgba(167, 139, 250, 0.18);
+    --working: #34D399;
+    --working-bg: rgba(52, 211, 153, 0.16);
+    --review: #FBBF24;
+    --review-bg: rgba(251, 191, 36, 0.16);
+    --idle: #9CA3AF;
+    --idle-bg: rgba(156, 163, 175, 0.14);
+    --done: #60A5FA;
+    --done-bg: rgba(96, 165, 250, 0.16);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  line-height: 1.45; overflow-x: hidden;
+}
+.app { max-width: 960px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+.studio-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 16px; padding: 16px 18px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow);
+}
+.studio-title { margin: 0; font-size: 22px; font-weight: 800; }
+.studio-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--text-sub); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sync-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--working-bg); color: var(--working); }
+.studio-stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stat-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-soft); border: 1px solid var(--border); }
+.refresh-btn { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.working { background: var(--working); } .dot.review { background: var(--review); } .dot.idle { background: var(--idle); } .dot.done { background: var(--done); }
+.view-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; background: var(--surface); padding: 5px; border-radius: 14px; border: 1px solid var(--border); }
+.tab-btn { min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--text-sub); font-size: 13px; font-weight: 700; cursor: pointer; }
+.tab-btn.active { background: var(--accent); color: #fff; }
+.floor-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 680px) { .floor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.desk-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); cursor: pointer; text-align: left; width: 100%; color: inherit; font-family: inherit; }
+.desk-card.is-working { border-color: var(--working); } .desk-card.is-review { border-color: var(--review); }
+.desk-card.is-empty { border-style: dashed; background: var(--surface-soft); opacity: 0.85; }
+.desk-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.agent-id { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.avatar { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 19px; color: #fff; }
+.agent-name { font-size: 16.5px; font-weight: 800; margin: 0; }
+.agent-role { font-size: 12.5px; color: var(--text-sub); margin: 2px 0 0; }
+.status-chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; }
+.status-chip.working { background: var(--working-bg); color: var(--working); } .status-chip.review { background: var(--review-bg); color: var(--review); } .status-chip.idle { background: var(--idle-bg); color: var(--idle); } .status-chip.done { background: var(--done-bg); color: var(--done); }
+.desk-surface { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; }
+.desk-label { font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
+.desk-task { font-size: 14px; font-weight: 600; }
+.desk-footer { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sub); }
+.primary-btn { min-height: 42px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; flex-shrink: 0; }
+.mini-btn { min-height: 36px; padding: 6px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.mini-btn.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.mini-btn.danger { color: #EF4444; }
+.chat-wrap, .memo-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.chat-messages { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px 2px; }
+.chat-msg { display: flex; flex-direction: column; max-width: 84%; gap: 3px; }
+.chat-msg.me { align-self: flex-end; align-items: flex-end; } .chat-msg.other { align-self: flex-start; align-items: flex-start; }
+.chat-sender { font-size: 11.5px; font-weight: 700; color: var(--text-sub); }
+.chat-bubble { padding: 10px 13px; border-radius: 15px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.chat-msg.me .chat-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.chat-msg.other .chat-bubble { background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+.chat-msg.right-hand .chat-sender { color: #8B5CF6; } .chat-msg.left-hand .chat-sender { color: #EC4899; }
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row input, .memo-card textarea, .field input, .field select {
+  width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-soft); color: var(--text); font-family: inherit; font-size: 14px;
+}
+.memo-card textarea { min-height: 170px; }
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+.task-item { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.task-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.task-title { font-size: 15px; font-weight: 700; margin: 0; }
+.task-meta { font-size: 12.5px; color: var(--text-sub); margin-top: 3px; }
+.task-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 16px; }
+.sheet-backdrop.open { display: flex; }
+.sheet { width: 100%; max-width: 520px; background: var(--surface); border-radius: 22px; border: 1px solid var(--border); padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 5px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="studio-header">
+    <div>
+      <h1 class="studio-title">감성로맨스 오피스</h1>
+      <div class="studio-sub">
+        <span class="sync-badge" id="syncBadge">Supabase 실시간 연결</span>
+        <span>모바일 웹앱</span>
+      </div>
+    </div>
+    <div class="studio-stats">
+      <div id="studioStats" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      <button class="refresh-btn" id="refreshBtn">↻ 새로고침</button>
+    </div>
+  </header>
+
+  <nav class="view-tabs">
+    <button class="tab-btn active" data-tab="floor">사무실 자리</button>
+    <button class="tab-btn" data-tab="chat">오피스 톡</button>
+    <button class="tab-btn" data-tab="board">업무 현황판</button>
+    <button class="tab-btn" data-tab="memo">회의실 보드</button>
+  </nav>
+
+  <section id="tab-floor"><div class="floor-grid" id="floorGrid"></div></section>
+
+  <section id="tab-chat" class="hidden">
+    <div class="chat-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:15px;">💬 정기님 · 오른팔 · 왼팔 단톡방</strong>
+        <button class="mini-btn" id="chatRefreshBtn">↻</button>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="오른팔, 왼팔에게 메시지 보내기...">
+        <button class="primary-btn" id="sendChatBtn">전송</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-board" class="hidden">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+      <button class="primary-btn" id="openNewTaskBtn">+ 새 업무 지시</button>
+    </div>
+    <div class="task-list" id="taskList"></div>
+  </section>
+
+  <section id="tab-memo" class="hidden">
+    <div class="memo-card">
+      <strong style="font-size:16px;">📋 공용 화이트보드 메모</strong>
+      <textarea id="memoInput"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="memoSavedHint" style="font-size:12.5px;color:var(--text-sub);">동기화됨</span>
+        <button class="primary-btn" id="saveMemoBtn" style="min-height:38px;">DB에 저장</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="sheet-backdrop" id="agentSheet">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 style="margin:0;font-size:18px;" id="sheetAgentTitle">자리 관리</h2>
+      <button class="mini-btn" id="closeAgentSheet">✕</button>
+    </div>
+    <div class="field"><label>직원 이름</label><input type="text" id="sheetAgentNameInput"></div>
+    <div class="field"><label>담당 역할</label><input type="text" id="sheetAgentRoleInput"></div>
+    <div class="field"><label>현재 자리 상태</label><div class="task-controls" id="sheetAgentStatusBtns"></div></div>
+    <div class="field"><label>책상 위 작업</label><input type="text" id="sheetAgentTaskInput"></div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="mini-btn danger" id="emptySeatBtn" style="min-height:42px;">자리 비우기</button>
+      <button class="primary-btn" style="flex:1;" id="saveAgentBtn">DB에 저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="taskSheet">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 style="margin:0;font-size:18px;">새 업무 지시</h2>
+      <button class="mini-btn" id="closeTaskSheet">✕</button>
+    </div>
+    <div class="field"><label>무엇을 할까요?</label><input type="text" id="newTaskTitle"></div>
+    <div class="field"><label>담당 직원</label><select id="newTaskAssignee"></select></div>
+    <div class="field"><label>상태</label>
+      <select id="newTaskStatus"><option value="working">진행 중</option><option value="idle">대기</option><option value="review">검토</option></select>
+    </div>
+    <button class="primary-btn" style="width:100%;" id="createTaskBtn">공유 DB에 올리기</button>
+  </div>
+</div>
+
+<script>
+const SB_URL = 'https://gqdxojfbvniwpmdivixu.supabase.co/rest/v1';
+const SB_KEY = 'sb_publishable_RtnuxQp7wbMUc0e6rsm32w_g6nsGg2k';
+const HEADERS = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+const SEAT_ORDER = { pickle: 0, seat2: 1, seat3: 2, seat4: 3 };
+const STATUS_META = {
+  working: { label: '작업 중', cls: 'working' },
+  review: { label: '검토 중', cls: 'review' },
+  idle: { label: '대기 중', cls: 'idle' },
+  done: { label: '완료', cls: 'done' }
+};
+
+let appState = { agents: [], tasks: [], memo: '', chats: [] };
+let editingAgentId = null, editingAgentStatus = 'idle';
+
+async function sbFetch(path, opts = {}) {
+  const res = await fetch(SB_URL + path, { ...opts, headers: { ...HEADERS, ...(opts.headers || {}) } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function refreshFromServer() {
+  try {
+    document.getElementById('syncBadge').textContent = '동기화 중...';
+    const [agents, tasks, memoRows] = await Promise.all([
+      sbFetch('/office_agents?select=id,name,role,color,status,task,is_pickle,is_empty'),
+      sbFetch('/office_tasks?select=id,title,assignee,status,note&order=created_at.desc'),
+      sbFetch('/office_memo?select=id,content&order=id.asc')
+    ]);
+    agents.sort((a, b) => (SEAT_ORDER[a.id] ?? 99) - (SEAT_ORDER[b.id] ?? 99));
+    let memo = '', chats = [];
+    for (const r of memoRows) {
+      if (r.id === 'main') memo = r.content || '';
+      else if (r.id.startsWith('chat_')) {
+        try { const c = JSON.parse(r.content); c.id = r.id; chats.push(c); } catch {}
+      }
+    }
+    chats.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    appState = { agents, tasks, memo, chats };
+    document.getElementById('memoInput').value = memo;
+    renderFloor(); renderBoard(); renderChat();
+    document.getElementById('syncBadge').textContent = 'Supabase 실시간 연결';
+  } catch (e) {
+    document.getElementById('syncBadge').textContent = '연결 오류';
+  }
+}
+
+function pickleSvg() {
+  return `<svg width="26" height="26" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-width="5.2"/><circle cx="16.2" cy="18.5" r="2.1" fill="#fff"/><circle cx="23.8" cy="18.5" r="2.1" fill="#fff"/></svg>`;
+}
+
+function renderFloor() {
+  const { agents, tasks } = appState;
+  const occupied = agents.filter(a => !a.is_empty).length;
+  const working = agents.filter(a => !a.is_empty && a.status === 'working').length;
+  const openTasks = tasks.filter(t => t.status !== 'done').length;
+  document.getElementById('studioStats').innerHTML = `
+    <span class="stat-pill"><span class="dot working"></span>자리 ${occupied}/${agents.length} · 가동 ${working}</span>
+    <span class="stat-pill"><span class="dot review"></span>남은 업무 ${openTasks}</span>`;
+  const grid = document.getElementById('floorGrid');
+  grid.innerHTML = agents.map(ag => {
+    if (ag.is_empty) {
+      return `<button class="desk-card is-empty" data-agent="${ag.id}"><div class="desk-top"><div class="agent-id"><div class="avatar" style="background:var(--border);color:var(--text-sub);">+</div><div><h3 class="agent-name">${esc(ag.name)}</h3><p class="agent-role">${esc(ag.role)}</p></div></div><span class="status-chip idle">공석</span></div></button>`;
+    }
+    const st = STATUS_META[ag.status] || STATUS_META.idle;
+    return `<button class="desk-card is-${st.cls}" data-agent="${ag.id}">
+      <div class="desk-top"><div class="agent-id"><div class="avatar" style="background:${ag.color};">${ag.is_pickle ? pickleSvg() : esc((ag.name||'?')[0])}</div><div><h3 class="agent-name">${esc(ag.name)}</h3><p class="agent-role">${esc(ag.role)}</p></div></div><span class="status-chip ${st.cls}"><span class="dot ${st.cls}"></span>${st.label}</span></div>
+      <div class="desk-surface"><div class="desk-label">책상 위 작업</div><div class="desk-task">${esc(ag.task)}</div></div>
+    </button>`;
+  }).join('');
+  grid.querySelectorAll('.desk-card').forEach(b => b.addEventListener('click', () => openAgentSheet(b.dataset.agent)));
+}
+
+function renderBoard() {
+  const map = Object.fromEntries(appState.agents.map(a => [a.id, a.name]));
+  const list = document.getElementById('taskList');
+  if (!appState.tasks.length) { list.innerHTML = `<div class="task-item"><div class="task-meta">등록된 업무가 없어요.</div></div>`; return; }
+  list.innerHTML = appState.tasks.map(t => {
+    const st = STATUS_META[t.status] || STATUS_META.idle;
+    return `<div class="task-item" data-task="${t.id}">
+      <div class="task-item-top"><div><h3 class="task-title">${esc(t.title)}</h3><div class="task-meta">담당: ${esc(map[t.assignee] || t.assignee)}</div></div><span class="status-chip ${st.cls}">${st.label}</span></div>
+      <div class="task-controls">${['idle','working','review','done'].map(s => `<button class="mini-btn ${t.status===s?'selected':''}" data-st="${s}">${STATUS_META[s].label}</button>`).join('')}<button class="mini-btn danger" data-del="1">삭제</button></div>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.task-item').forEach(row => {
+    const id = row.dataset.task, obj = appState.tasks.find(x => x.id === id);
+    row.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', async () => {
+      await sbFetch('/office_tasks', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify({ ...obj, status: b.dataset.st }) });
+      await refreshFromServer();
+    }));
+    row.querySelector('[data-del]').addEventListener('click', async () => {
+      await sbFetch('/office_tasks?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+      await refreshFromServer();
+    });
+  });
+}
+
+function renderChat() {
+  const box = document.getElementById('chatMessages');
+  if (!appState.chats.length) { box.innerHTML = `<div style="text-align:center;color:var(--text-sub);padding:20px;">대화가 없어요.</div>`; return; }
+  box.innerHTML = appState.chats.map(c => {
+    const isMe = c.sender === '정기님' || c.sender === '주인님' || c.sender === '나';
+    const cls = c.sender === '오른팔' ? 'right-hand' : (c.sender === '왼팔' ? 'left-hand' : '');
+    return `<div class="chat-msg ${isMe?'me':'other'} ${cls}"><span class="chat-sender">${esc(c.sender)}</span><div class="chat-bubble">${esc(c.text)}</div></div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendChat() {
+  const input = document.getElementById('chatInput'), text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  const ts = Date.now();
+  await sbFetch('/office_memo', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify({ id: 'chat_' + ts, content: JSON.stringify({ sender: '주인님', text, ts }) }) });
+  await refreshFromServer();
+}
+
+function openAgentSheet(id) {
+  const ag = appState.agents.find(a => a.id === id); if (!ag) return;
+  editingAgentId = id; editingAgentStatus = ag.status || 'idle';
+  document.getElementById('sheetAgentTitle').textContent = ag.is_empty ? '새 직원 배치' : ag.name + ' 자리';
+  document.getElementById('sheetAgentNameInput').value = ag.is_empty ? '' : ag.name;
+  document.getElementById('sheetAgentRoleInput').value = ag.is_empty ? '' : ag.role;
+  document.getElementById('sheetAgentTaskInput').value = ag.is_empty ? '' : ag.task;
+  document.getElementById('emptySeatBtn').classList.toggle('hidden', ag.id === 'pickle' || ag.is_empty);
+  renderAgentSt();
+  document.getElementById('agentSheet').classList.add('open');
+}
+function renderAgentSt() {
+  const w = document.getElementById('sheetAgentStatusBtns');
+  w.innerHTML = ['working','review','idle','done'].map(s => `<button class="mini-btn ${editingAgentStatus===s?'selected':''}" data-s="${s}">${STATUS_META[s].label}</button>`).join('');
+  w.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { editingAgentStatus = b.dataset.s; renderAgentSt(); }));
+}
+document.getElementById('saveAgentBtn').addEventListener('click', async () => {
+  const ag = appState.agents.find(a => a.id === editingAgentId), name = document.getElementById('sheetAgentNameInput').value.trim();
+  if (!ag || !name) return;
+  await sbFetch('/office_agents', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify({ id: ag.id, name, role: document.getElementById('sheetAgentRoleInput').value.trim() || '담당 업무', color: ag.color, status: editingAgentStatus, task: document.getElementById('sheetAgentTaskInput').value.trim() || '대기 중', is_pickle: !!ag.is_pickle, is_empty: false }) });
+  document.getElementById('agentSheet').classList.remove('open');
+  await refreshFromServer();
+});
+document.getElementById('emptySeatBtn').addEventListener('click', async () => {
+  const ag = appState.agents.find(a => a.id === editingAgentId); if (!ag || ag.id === 'pickle') return;
+  await sbFetch('/office_agents', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify({ id: ag.id, name: '빈 자리 #' + ag.id.replace('seat',''), role: '아직 배정된 직원이 없어요', color: ag.color, status: 'idle', task: '눌러서 새 직원 배치하기', is_pickle: false, is_empty: true }) });
+  document.getElementById('agentSheet').classList.remove('open');
+  await refreshFromServer();
+});
+document.getElementById('closeAgentSheet').addEventListener('click', () => document.getElementById('agentSheet').classList.remove('open'));
+document.getElementById('openNewTaskBtn').addEventListener('click', () => {
+  document.getElementById('newTaskAssignee').innerHTML = appState.agents.filter(a => !a.is_empty).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  document.getElementById('newTaskTitle').value = '';
+  document.getElementById('taskSheet').classList.add('open');
+});
+document.getElementById('closeTaskSheet').addEventListener('click', () => document.getElementById('taskSheet').classList.remove('open'));
+document.getElementById('createTaskBtn').addEventListener('click', async () => {
+  const title = document.getElementById('newTaskTitle').value.trim(); if (!title) return;
+  await sbFetch('/office_tasks', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify({ id: 't_' + Date.now(), title, assignee: document.getElementById('newTaskAssignee').value, status: document.getElementById('newTaskStatus').value, note: '' }) });
+  document.getElementById('taskSheet').classList.remove('open');
+  await refreshFromServer();
+});
+document.getElementById('saveMemoBtn').addEventListener('click', async () => {
+  await sbFetch('/office_memo', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify({ id: 'main', content: document.getElementById('memoInput').value }) });
+  document.getElementById('memoSavedHint').textContent = 'Supabase 저장 완료';
+});
+document.getElementById('sendChatBtn').addEventListener('click', sendChat);
+document.getElementById('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+document.getElementById('refreshBtn').addEventListener('click', refreshFromServer);
+document.getElementById('chatRefreshBtn').addEventListener('click', refreshFromServer);
+document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const t = btn.dataset.tab;
+  ['floor','chat','board','memo'].forEach(k => document.getElementById('tab-'+k).classList.toggle('hidden', k !== t));
+}));
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+refreshFromServer();
+setInterval(refreshFromServer, 10000);
+</script>
+</body>
+</html>
